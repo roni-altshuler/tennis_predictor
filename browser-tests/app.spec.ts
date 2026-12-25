@@ -41,6 +41,35 @@ test("real local worker calculates, changes invalidate, swaps complement, resets
   await expect(page.locator(".probabilities")).toHaveCount(0);
 });
 
+test("extreme Elo ratings show bounds in both orientations without implying certainty", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "Open matchup lab" }).click();
+  await page.getByRole("combobox", { name: "Calculation", exact: true }).selectOption("global");
+  await page.getByLabel("Overall rating A").fill("2400");
+  await page.getByLabel("Overall rating B").fill("800");
+  const calculate = page.getByRole("button", { name: "Calculate matchup" });
+  const labels = page.locator(".probability-cell strong");
+  const trackPercent = () =>
+    page.locator(".probability-track span").evaluate((el) => Number.parseFloat(el.style.width));
+  await calculate.press("Enter");
+  await expect(labels).toHaveText(["More than 99.9%", "Less than 0.1%"]);
+  expect(await trackPercent()).toBeCloseTo((100 * 10000) / 10001, 4);
+  await page.getByRole("button", { name: "Swap players" }).click();
+  await calculate.click();
+  await expect(labels).toHaveText(["Less than 0.1%", "More than 99.9%"]);
+  expect(await trackPercent()).toBeCloseTo(100 / 10001, 4);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await page.getByLabel("Overall rating B").fill("2100");
+  await calculate.click();
+  await expect(labels).toHaveText(["0.1%", "99.9%"]);
+  await page.getByLabel("Overall rating B").fill("800");
+  await calculate.click();
+  await expect(labels).toHaveText(["50.0%", "50.0%"]);
+});
+
 test("WTA, global-only, input validation and repeat calculations", async ({ page }) => {
   await page.goto("./#lab");
   await page.getByRole("combobox", { name: "Tour", exact: true }).selectOption("WTA");

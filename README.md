@@ -1,3 +1,5 @@
+<img src="docs/assets/tennis-predictor.png" width="96" height="96" alt="Tennis ball and three trajectory points above a court">
+
 # Tennis Predictor
 
 A transparent tennis exploration prototype: a responsive browser workbench, an explicit competition-coverage directory, and an offline Python foundation for surface-aware Elo and conservative retrospective evaluation.
@@ -33,6 +35,8 @@ npm run dev
 ```
 
 Open the printed local URL (normally `http://127.0.0.1:5173`). The app has four destinations: court overview, matchup lab, competitions, and method/record. Try the same demo matchup on Hard and Clay, switch between global Elo and the experimental surface blend, then inspect the input table. All ratings are authored synthetic values, not real athletes or fitted model estimates. Changing inputs clears previous output; reset/cancel/navigation stop pending calculations.
+
+The lab displays percentages to one decimal place. If rounding would suggest certainty, it shows “More than 99.9%” and “Less than 0.1%”. Try Global Elo with ratings of 2400 and 800, then swap the players and calculate again. The underlying Elo calculation stays the same.
 
 The competition directory includes ATP/WTA tours, each Grand Slam, Challenger, WTA 125, ITF, qualifying, doubles/mixed doubles, team events, Olympics/multi-sport events, juniors, wheelchair, collegiate/domestic and other competitions. These are navigation categories, not an exhaustive tournament list or a claim that those competitions are modeled. **Every category currently has unavailable data.** No unknown schedule is represented as zero games.
 

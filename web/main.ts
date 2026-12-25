@@ -133,6 +133,13 @@ function bindCompetitions() {
   update();
 }
 
+// Finite demo ratings produce probabilities strictly between zero and one.
+function probabilityLabel(tenthsOfPercent: number) {
+  if (tenthsOfPercent === 0) return '<span class="probability-bound">Less than </span>0.1';
+  if (tenthsOfPercent === 1000) return '<span class="probability-bound">More than </span>99.9';
+  return (tenthsOfPercent / 10).toFixed(1);
+}
+
 function bindLab() {
   const form = document.querySelector<HTMLFormElement>("#matchup-form");
   const status = document.querySelector<HTMLElement>("#calculation-status");
@@ -270,8 +277,16 @@ function bindLab() {
         const a = PLAYERS.find((p) => p.id === input.playerA);
         const b = PLAYERS.find((p) => p.id === input.playerB);
         if (!a || !b) return;
-        const percent = Math.round(probabilityA * 1000) / 10;
-        result.innerHTML = `<p class="result-context">${input.tour} demo · ${input.surface} · ${input.model === "blend" ? "50/50 blend" : "Global Elo"}</p><div class="probabilities"><div class="probability-cell"><span>${a.name}</span><strong>${percent.toFixed(1)}<small>%</small></strong></div><span class="versus">VS</span><div class="probability-cell"><span>${b.name}</span><strong>${(100 - percent).toFixed(1)}<small>%</small></strong></div></div><div class="probability-track" aria-hidden="true"><span style="width:${percent}%"></span></div><p class="result-caveat">Illustrative formula outputs. Uncalibrated; not real-player win probabilities.</p><h3>Inspect the inputs</h3><div class="table-wrap"><table><caption>Ratings used for this synthetic calculation</caption><thead><tr><th scope="col">Input</th><th scope="col">${a.name}</th><th scope="col">${b.name}</th></tr></thead><tbody><tr><th scope="row">Overall (editable)</th><td>${input.ratingA}</td><td>${input.ratingB}</td></tr><tr><th scope="row">${input.surface} (fixed demo)</th><td>${a.surface[input.surface]}</td><td>${b.surface[input.surface]}</td></tr><tr><th scope="row">Effective rating</th><td>${effectiveA}</td><td>${effectiveB}</td></tr></tbody></table></div><p class="field-help">${input.model === "blend" ? "Effective = (overall + surface) / 2." : "Effective = overall. Surface ratings are not used in global mode."} Source: original fixed synthetic fixture v1. No real match history.</p>`;
+        const tenthsA = Math.round(probabilityA * 1000);
+        result.innerHTML = `<p class="result-context">${input.tour} demo · ${input.surface} · ${input.model === "blend" ? "50/50 blend" : "Global Elo"}</p>
+          <div class="probabilities">
+            <div class="probability-cell"><span>${a.name}</span><strong>${probabilityLabel(tenthsA)}<small>%</small></strong></div>
+            <span class="versus">VS</span>
+            <div class="probability-cell"><span>${b.name}</span><strong>${probabilityLabel(1000 - tenthsA)}<small>%</small></strong></div>
+          </div>
+          <div class="probability-track" aria-hidden="true"><span style="width:${probabilityA * 100}%"></span></div>
+          <p class="result-caveat">Illustrative formula outputs. Uncalibrated; not real-player win probabilities.</p>
+          <h3>Inspect the inputs</h3><div class="table-wrap"><table><caption>Ratings used for this synthetic calculation</caption><thead><tr><th scope="col">Input</th><th scope="col">${a.name}</th><th scope="col">${b.name}</th></tr></thead><tbody><tr><th scope="row">Overall (editable)</th><td>${input.ratingA}</td><td>${input.ratingB}</td></tr><tr><th scope="row">${input.surface} (fixed demo)</th><td>${a.surface[input.surface]}</td><td>${b.surface[input.surface]}</td></tr><tr><th scope="row">Effective rating</th><td>${effectiveA}</td><td>${effectiveB}</td></tr></tbody></table></div><p class="field-help">${input.model === "blend" ? "Effective = (overall + surface) / 2." : "Effective = overall. Surface ratings are not used in global mode."} Source: original fixed synthetic fixture v1. No real match history.</p>`;
       };
       timeout = setTimeout(fail, 5000);
       worker.postMessage({ ...input });
