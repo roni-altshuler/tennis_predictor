@@ -576,6 +576,11 @@ legend {
 .probabilities span {
   font-size: 12px;
 }
+.probability-bound {
+  display: block;
+  margin-bottom: 4px;
+  letter-spacing: normal;
+}
 .probabilities .versus {
   font: 10px var(--mono);
   color: var(--muted);
